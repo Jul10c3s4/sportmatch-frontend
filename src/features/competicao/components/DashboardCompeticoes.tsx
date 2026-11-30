@@ -7,6 +7,14 @@ import { CompeticaoCard } from "@/features/competicao/components/CompeticaoCard"
 import { useInscricoes } from "@/features/competicao/hooks/useInscricoes";
 import type { CompeticaoDetalhe } from "@/features/competicao/types/competicaoDetalhe";
 
+const niveisAcessibilidade = [
+  "Deficiência visual",
+  "Deficiência motora",
+  "Deficiência cognitiva",
+  "Deficiência auditiva",
+  "Deficiência múltipla",
+];
+
 function obterCidade(cidadeCompleta: string): string {
   return cidadeCompleta.split(",").at(-1)?.replace(" - AL", "").trim() ?? cidadeCompleta;
 }
@@ -56,6 +64,13 @@ function correspondeBusca(competicao: CompeticaoDetalhe, termo: string): boolean
   return texto.includes(termo.toLocaleLowerCase("pt-BR"));
 }
 
+function correspondeNivelAcessibilidade(
+  competicao: CompeticaoDetalhe,
+  nivelSelecionado: string,
+): boolean {
+  return !nivelSelecionado || competicao.nivelAcessibilidade === nivelSelecionado;
+}
+
 export function DashboardCompeticoes() {
   const { competicoes } = useInscricoes();
   const cidades = useMemo(
@@ -63,17 +78,20 @@ export function DashboardCompeticoes() {
     [competicoes],
   );
   const [busca, setBusca] = useState("");
+  const [nivelAcessibilidadeSelecionado, setNivelAcessibilidadeSelecionado] = useState("");
   const [cidadeSelecionada, setCidadeSelecionada] = useState(
     cidades.includes("Arapiraca") ? "Arapiraca" : (cidades[0] ?? ""),
   );
   const termo = busca.trim();
   const minhasInscricoes = competicoes.filter((competicao) =>
-    correspondeBusca(competicao, termo),
+    correspondeBusca(competicao, termo) &&
+    correspondeNivelAcessibilidade(competicao, nivelAcessibilidadeSelecionado),
   );
   const competicoesLocais = competicoes.filter(
     (competicao) =>
       obterCidade(competicao.cidade) === cidadeSelecionada &&
-      correspondeBusca(competicao, termo),
+      correspondeBusca(competicao, termo) &&
+      correspondeNivelAcessibilidade(competicao, nivelAcessibilidadeSelecionado),
   );
 
   return (
@@ -86,7 +104,28 @@ export function DashboardCompeticoes() {
               Pronto para entrar em quadra hoje?
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <label
+                htmlFor="nivel-acessibilidade"
+                className="text-xs font-bold text-[#1f2937]"
+              >
+                Nível de acessibilidade
+              </label>
+              <select
+                id="nivel-acessibilidade"
+                value={nivelAcessibilidadeSelecionado}
+                onChange={(event) => setNivelAcessibilidadeSelecionado(event.target.value)}
+                className="min-h-11 max-w-[180px] rounded-xl border border-[#94a3b8] bg-white px-3 text-xs text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]"
+              >
+                <option value="">Nenhum</option>
+                {niveisAcessibilidade.map((nivel) => (
+                  <option key={nivel} value={nivel}>
+                    {nivel}
+                  </option>
+                ))}
+              </select>
+            </div>
             <label className="relative block">
               <span className="sr-only">Buscar competições</span>
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#64748b]">

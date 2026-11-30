@@ -65,6 +65,10 @@ export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
   const { inscricoesAtleta, inscrever, cancelarInscricao } = useInscricoes();
   const atletaInscrito = inscricoesAtleta.includes(competicao.id);
   const inscricoesEsgotadas = competicao.atletasInscritos >= competicao.limiteAtletas;
+  const nivelAcessibilidade = competicao.nivelAcessibilidade.trim();
+  const descricaoAcessibilidade = nivelAcessibilidade
+    ? `Acessível para pessoas com ${nivelAcessibilidade}`
+    : "";
   const valor = competicao.valorInscricao === 0
     ? "Gratuito"
     : `R$ ${competicao.valorInscricao.toFixed(2).replace(".", ",")}`;
@@ -77,7 +81,11 @@ export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
     >
       <Link
         href={`/competicoes/${competicao.id}`}
-        aria-label={`Ver detalhes da competição ${competicao.nome}`}
+        aria-label={[
+          competicao.nome,
+          descricaoAcessibilidade,
+          `Ver detalhes da competição ${competicao.nome}`,
+        ].filter(Boolean).join(". ")}
         className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]"
       >
         <div className="relative h-28 overflow-hidden rounded-md sm:h-32">
@@ -116,6 +124,15 @@ export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
             </li>
           ))}
         </ul>
+
+        {descricaoAcessibilidade ? (
+          <p
+            aria-label={descricaoAcessibilidade}
+            className="mt-2 rounded-md border border-[#c2410c]/30 bg-[#fff7ed] px-2 py-1.5 text-[11px] font-bold leading-4 text-[#7c2d12]"
+          >
+            {descricaoAcessibilidade}
+          </p>
+        ) : null}
 
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] leading-4 text-[#0b2f4f]">
           <span className="inline-flex items-center gap-1">
