@@ -4,10 +4,18 @@ import Link from "next/link";
 
 import { LoginFields } from "@/features/usuario/components/LoginFields";
 import { useLogin } from "@/features/usuario/hooks/useLogin";
+import { credenciaisDemo } from "@/features/usuario/services/login.service";
 
 export function LoginForm() {
-  const { form, onSubmit, senhaVisivel, alternarVisibilidadeSenha } = useLogin();
-  const { isSubmitting } = form.formState;
+  const {
+    form,
+    onSubmit,
+    senhaVisivel,
+    status,
+    alternarVisibilidadeSenha,
+    avisarRecuperacaoIndisponivel,
+  } = useLogin();
+  const { errors, isSubmitting } = form.formState;
 
   return (
     <section className="w-full max-w-[420px]">
@@ -17,12 +25,21 @@ export function LoginForm() {
       <p className="mt-2 text-sm text-[#405466]">
         aqui você encontra as melhores rachas na sua região
       </p>
+      <p className="mt-3 text-xs text-[#405466]">
+        Acesso de demonstração: {credenciaisDemo.email} / {credenciaisDemo.senha}
+      </p>
 
       <form className="mt-8 space-y-5" noValidate onSubmit={onSubmit}>
+        {errors.root ? (
+          <p role="alert" className="text-sm font-medium text-red-700">
+            {errors.root.message}
+          </p>
+        ) : null}
         <LoginFields
           form={form}
           senhaVisivel={senhaVisivel}
           alternarVisibilidadeSenha={alternarVisibilidadeSenha}
+          avisarRecuperacaoIndisponivel={avisarRecuperacaoIndisponivel}
         />
         <button
           type="submit"
@@ -38,6 +55,9 @@ export function LoginForm() {
         >
           Cadastrar
         </Link>
+        <p role="status" aria-live="polite" className="min-h-5 text-center text-sm text-[#173a55]">
+          {status}
+        </p>
       </form>
     </section>
   );
